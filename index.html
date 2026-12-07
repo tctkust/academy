@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Portaal instructie zone Brugge</title>
+	<link rel="icon" type="image/x-icon" href="img/b.png">
+
+	<style>
+		:root {
+			--blauw: #0069b4;
+			--blauw-licht: #1271ee;
+			--blauw-donker: #003a70;
+			--tekst: #12324f;
+			--paneel: rgba(0, 34, 68, 0.62);
+			--tegel: rgba(240, 245, 250, 0.95);
+			--radius: 14px;
+		}
+		* { box-sizing: border-box; }
+		html, body { margin: 0; }
+		body {
+			font-family: Calibri, "Segoe UI", Arial, sans-serif;
+			color: #fff;
+			min-height: 100vh;
+			background:
+				linear-gradient(rgba(0, 20, 45, 0.20), rgba(0, 20, 45, 0.45)),
+				url('img/1803_Bruges.jpg') 65% center / cover no-repeat fixed;
+			background-color: var(--blauw-donker);
+		}
+
+		/* ---------- Bovenbalk ---------- */
+		.topbar {
+			position: sticky; top: 0; z-index: 100;
+			display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+			padding: 10px 20px;
+			background: rgba(0, 105, 180, 0.92);
+			box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+			backdrop-filter: blur(6px);
+		}
+		.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+		.brand img { height: 34px; width: auto; }
+		.brand h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; }
+
+		.knop {
+			display: inline-flex; align-items: center; gap: 6px;
+			height: 38px; padding: 0 14px;
+			font: inherit; font-size: 15px; color: #fff;
+			background: rgba(255, 255, 255, 0.12);
+			border: 1px solid rgba(255, 255, 255, 0.5);
+			border-radius: 8px; cursor: pointer;
+		}
+		.knop:hover, .knop:focus-visible { background: var(--blauw-licht); outline: none; }
+
+		/* HLT-menu */
+		.dropdown { position: relative; }
+		.dropdown-content {
+			display: none; position: absolute; top: 44px; left: 0; z-index: 200;
+			min-width: 190px; padding: 6px 0;
+			background: var(--blauw); border: 1px solid rgba(255,255,255,.5); border-radius: 10px;
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+		}
+		.dropdown-content.show { display: block; }
+		.dropdown-content a { display: block; padding: 9px 16px; color: #fff; text-decoration: none; }
+		.dropdown-content a:hover, .dropdown-content a:focus-visible { background: var(--blauw-licht); outline: none; }
+		.pijl { font-size: 11px; transition: transform .15s; }
+		.knop[aria-expanded="true"] .pijl { transform: rotate(180deg); }
+
+		/* Zoeken */
+		.zoek { position: relative; }
+		.zoek input {
+			width: 260px; height: 38px; padding: 0 34px 0 12px;
+			font: inherit; font-size: 15px; color: var(--tekst);
+			background: #fff; border: 0; border-radius: 8px;
+		}
+		.zoek input:focus { outline: 3px solid #8cc8ff; }
+		.zoek input:not(:placeholder-shown) + kbd { display: none; }
+		.zoek kbd {
+			position: absolute; right: 8px; top: 9px;
+			font: 12px/18px Consolas, monospace; color: #6b7d90;
+			border: 1px solid #c9d3dd; border-radius: 4px; padding: 0 5px;
+		}
+
+		/* ---------- Inhoud ---------- */
+		main, footer { position: relative; z-index: 1; }
+		main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 40px; }
+
+		.blok {
+			margin-bottom: 20px; padding: 14px 16px 16px;
+			background: var(--paneel);
+			border: 1px solid rgba(255, 255, 255, 0.15);
+			border-radius: var(--radius);
+			backdrop-filter: blur(2px);
+		}
+		.blok h2 {
+			display: flex; align-items: center; gap: 10px;
+			margin: 0 0 12px; font-size: 18px; font-weight: 600;
+		}
+		.blok h2::before {
+			content: ""; width: 5px; height: 20px; border-radius: 3px; background: #ffd200;
+		}
+		.blok h2 small { font-weight: 400; font-size: 13px; opacity: .7; }
+
+		.tegels {
+			display: grid; gap: 12px;
+			grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+		}
+		.tegel {
+			display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+			min-height: 124px; padding: 12px 8px;
+			text-align: center; text-decoration: none;
+			color: var(--tekst); font-size: 15px; line-height: 1.15;
+			background: var(--tegel);
+			border-radius: 12px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+			transition: transform .12s, box-shadow .12s, background .12s;
+		}
+		/* Logo-badge: elk logo krijgt hetzelfde afgeronde vlak */
+		.ico {
+			display: flex; align-items: center; justify-content: center;
+			width: 64px; height: 64px; padding: 7px; flex: none;
+			background: #fff; border-radius: 16px; overflow: hidden;
+			box-shadow: 0 0 0 1px rgba(18, 50, 79, 0.10), 0 2px 6px rgba(18, 50, 79, 0.12);
+			transition: transform .12s;
+		}
+		.ico img { width: 100%; height: 100%; object-fit: contain; display: block; }
+		.ico.vol { padding: 0; }                 /* logo met eigen achtergrond vult de badge */
+		.ico.vol img { object-fit: cover; }
+		.ico.breed { width: 104px; }             /* brede logo's (stationsborden, B-Wise, BeRTD) */
+		.tegel:hover .ico { transform: scale(1.06); }
+		.tegel:hover, .tegel:focus-visible {
+			transform: translateY(-3px);
+			background: #fff;
+			box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 0 0 3px var(--blauw-licht);
+			outline: none;
+		}
+		.tegel.eerste { box-shadow: 0 0 0 3px #ffd200, 0 6px 16px rgba(0,0,0,.35); }
+
+		.leeg {
+			display: none; padding: 30px; text-align: center; font-size: 18px;
+			background: var(--paneel); border-radius: var(--radius);
+		}
+
+		footer { text-align: center; padding: 10px 20px 30px; font-size: 15px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+		.mailknop { flex-direction: column; gap: 2px; height: auto; padding: 8px 20px; text-decoration: none; background: var(--blauw); border-color: #fff; text-shadow: none; }
+		.mailknop small { font-size: 13px; opacity: .85; }
+
+		/* Keuzevenster (D.I.S.C.O.) */
+		.popup {
+			width: min(420px, 92vw); padding: 22px 24px 24px; border: 0; border-radius: var(--radius);
+			color: #fff; background: var(--blauw); box-shadow: 0 20px 50px rgba(0,0,0,.5);
+			font-family: inherit;
+		}
+		.popup::backdrop { background: rgba(0, 15, 35, 0.6); backdrop-filter: blur(2px); }
+		.popup h3 { margin: 0 0 4px; font-size: 20px; }
+		.popup .sub { margin: 0 0 18px; font-size: 13px; opacity: .8; }
+		.popup .keuze { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; }
+		.popup .depot { font-size: 16px; }
+		.popup .knop { text-decoration: none; justify-content: center; }
+		.popup .sluit {
+			position: absolute; top: 10px; right: 12px; width: 32px; height: 32px;
+			font-size: 24px; line-height: 1; color: #fff; background: none; border: 0; border-radius: 6px; cursor: pointer;
+		}
+		.popup .sluit:hover { background: rgba(255,255,255,.15); }
+
+		/* Sneeuwvlokken mogen nooit klikken blokkeren */
+		.snowflake { pointer-events: none; }
+
+		@media (max-width: 760px) {
+			.brand h1 { font-size: 18px; }
+			.zoek, .zoek input { width: 100%; }
+			.zoek { order: 5; flex-basis: 100%; }
+			.zoek kbd { display: none; }
+			.tegels { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+		}
+	</style>
+
+	<!-- Sneeuw -->
+	<script src="script/snowstorm.js"></script>
+	<script>
+		(function () {
+			if (typeof snowStorm === 'undefined') return;
+			snowStorm.className = 'snowflake';   // zie CSS: klikken gaat door de vlokken heen
+			snowStorm.usePositionFixed = true;    // sneeuw blijft over het hele scherm vallen bij scrollen
+			snowStorm.zIndex = 0;                 // sneeuw valt achter de blokken (main heeft z-index 1)
+			var voorkeur = null;
+			try { voorkeur = localStorage.getItem('portaal-sneeuw'); } catch (e) {}
+			var maand = new Date().getMonth();          // 0 = januari
+			var standaard = (maand === 11 || maand <= 1); // standaard aan in dec - feb
+			var aan = voorkeur === null ? standaard : voorkeur === 'aan';
+			if (!aan) snowStorm.disabled = true;      // voorkomt automatisch starten
+		})();
+	</script>
+</head>
+<body>
+
+<header class="topbar">
+	<div class="brand">
+		<img src="img/logo%20b.png" alt="NMBS">
+		<h1>Portaal NMBS Academy Trainers B-TO</h1>
+	</div>
+
+	<div class="dropdown">
+		<button class="knop" id="hltKnop" aria-haspopup="true" aria-expanded="false" aria-controls="hltMenu">
+			HLT <span class="pijl">&#9660;</span>
+		</button>
+		<div id="hltMenu" class="dropdown-content">
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654039" target="_blank" rel="noopener noreferrer">HLT I</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654043" target="_blank" rel="noopener noreferrer">HLT II.A</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654040" target="_blank" rel="noopener noreferrer">HLT II.B</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654044" target="_blank" rel="noopener noreferrer">HLT III</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654041" target="_blank" rel="noopener noreferrer">HLT IV</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2809530" target="_blank" rel="noopener noreferrer">HLT V</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654153" target="_blank" rel="noopener noreferrer">HLT VI</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2654049" target="_blank" rel="noopener noreferrer">HLT VII.A</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/1884441" target="_blank" rel="noopener noreferrer">O.B.</a>
+			<a href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/2655475" target="_blank" rel="noopener noreferrer">Memento</a>
+			<a href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/General/17.ADMINISTRATIE/HLT%20compile%20NL%2014-06-2026%20(V15-06-2026).pdf" target="_blank" rel="noopener">HLT Compilé</a>
+		</div>
+	</div>
+
+	<div class="zoek">
+		<input type="search" id="zoek" placeholder="Zoek een tool…" autocomplete="off" aria-label="Zoek een tool">
+		<kbd>/</kbd>
+	</div>
+
+	<button class="knop" id="sneeuwKnop" title="Sneeuw aan/uit">&#10052; <span id="sneeuwTekst">Sneeuw</span></button>
+</header>
+
+<main>
+<!--
+	NIEUWE TEGEL TOEVOEGEN: kopieer een bestaande <a class="tegel"> en pas href, img en naam aan.
+	Extra zoekwoorden kan je meegeven via data-k="woord1 woord2".
+-->
+
+	<!-- ===================== INTRAWEB APPS ===================== -->
+	<section class="blok">
+		<h2>Intraweb apps</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/WeBe" target="_blank" title="WeBe"><span class="ico vol"><img src="img/webe.png" alt="" loading="lazy"></span><span>WeBe-portaal</span></a>
+			<a class="tegel" href="https://gpri.intern-belgianrail.be/index.html" target="_blank" title="GPRi"><span class="ico vol"><img src="img/gpri.png" alt="" loading="lazy"></span><span>GPRi</span></a>
+			<a class="tegel" href="https://belgianrail.reach360.com/learn/my-learning" target="_blank" title="Reach 360"><span class="ico"><img src="img/reach.gif" alt="" loading="lazy"></span><span>Reach 360</span></a>
+			<a class="tegel" href="https://xeim.intern-belgianrail.be/otcs/llisapi.dll/app/nodes/1875343" target="_blank" rel="noopener noreferrer" title="EIM"><span class="ico vol"><img src="img/eim.png" alt="" loading="lazy"></span><span>EIM</span></a>
+			<a class="tegel" href="https://performancemanager.successfactors.eu/sf/learning?company=nmbsnation&loginMethod=SSO" target="_blank" title="YouTrain"><span class="ico vol"><img src="img/youtrain.png" alt="" loading="lazy"></span><span>YouTrain</span></a>
+			<a class="tegel" href="https://myapps.intern-belgianrail.be/myapps#Shell-home" target="_blank" title="My Apps"><span class="ico"><img src="img/myapps3.jpg" alt="" loading="lazy"></span><span>My Apps</span></a>
+			<a class="tegel" href="https://nmbssncb-prod.planoncloud.com/" target="_blank" title="Gebouwgerelateerde problemen melden (toegang vereist)"><span class="ico"><img src="img/planon.png" alt="" loading="lazy"></span><span>PlanOn</span></a>
+			<a class="tegel" href="https://amelie.intern-belgiantrain.be/Identity/Account/Login?ReturnUrl=%2F" target="_blank" title="Amelie"><span class="ico"><img src="img/amelie.png" alt="" loading="lazy"></span><span>Amelie</span></a>
+			<a class="tegel" href="https://atms.intern-belgiantrain.be/" target="_blank" title="ATMS"><span class="ico"><img src="img/atms.png" alt="" loading="lazy"></span><span>ATMS</span></a>
+			<a class="tegel" href="https://bportal.belgianrail.be/irj/portal?NavigationTarget=navurl://9b0eb1de615e8e4b8ea16d5f066d9b77" target="_blank" title="Welzijnsregister"><span class="ico vol"><img src="img/welzijnsregister.png" alt="" loading="lazy"></span><span>Welzijnsregister</span></a>
+			<a class="tegel" href="https://nmbssncbprod.service-now.com/brail/?id=index" target="_blank" title="Service Now - voor alle IT-aanvragen" data-k="it ticket"><span class="ico vol"><img src="img/myservices.png" alt="" loading="lazy"></span><span>Service Now</span></a>
+			<a class="tegel" href="https://aps-onesuite.intern-belgianrail.be/" target="_blank" title="APS"><span class="ico"><img src="img/aps.png" alt="" loading="lazy"></span><span>APS</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== SHAREPOINT INSTRUCTIE ===================== -->
+	<section class="blok">
+		<h2>Sharepoint Instructie</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/Documents%20partages/General/10.DIENSTTABEL%20TOSCI-TSI/DIENSTTABEL_2026_v20250107.xlsx?d=w106e23f270a446049bb9d76ab20c2ae4&csf=1&web=1&e=DbrFfq" target="_blank" title="Diensttabel 2026"><span class="ico"><img src="img/dt26.png" alt="" loading="lazy"></span><span>Diensttabel 2026</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/Documents%20partages/General/10.DIENSTTABEL%20TOSCI-TSI/DIENSTTABEL_2027_v20260324.xlsx?d=wbd4fd64f769f482eb82295291b2aaa2e&csf=1&web=1&e=Vmal67" target="_blank" title="Diensttabel 2027"><span class="ico"><img src="img/dt27.png" alt="" loading="lazy"></span><span>Diensttabel 2027</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/_layouts/15/Doc.aspx?sourcedoc=%7B010566BB-EA29-410A-A151-0C43F842BBD4%7D&file=Monitoring%20Begeleidingen%20FR%20en%20FSD%202026.xlsx&action=default&mobileredirect=true&DefaultItemOpen=1" target="_blank" title="Monitoring begeleidingen FR en FSD 2026"><span class="ico"><img src="img/excel.png" alt="" loading="lazy"></span><span>Begeleidingen</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/_layouts/15/Doc.aspx?sourcedoc=%7B5ED2C8E3-E92E-4585-ABCD-31900E75B27E%7D&file=Aanvraag%20Ritontledingen%20FR%20en%20FSD%202026.xlsx&action=default&mobileredirect=true" target="_blank" title="Aanvraag ritontledingen FR en FSD 2026"><span class="ico"><img src="img/excel.png" alt="" loading="lazy"></span><span>Ritontledingen</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/Documents%20partages/General/18.CERTIFICATIE-BEGELEIDING/18.3.BEGELEIDINGEN/18.33.Begeleidingen%20leerlingen/Begeleidingen%20leerlingen.xlsx?d=w97aa29a77b274cf2a0097c474bb3479f&csf=1&web=1&e=xUUNPl" target="_blank" title="Begeleiding Leerlingen"><span class="ico"><img src="img/excel.png" alt="" loading="lazy"></span><span>BEG Leerlingen</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/General/11.DRAAIBOEK%20INSTRUCTIE/0.0.TCT_DRAAIBOEK%20INSTRUCTIE.pdf" target="_blank" title="Het antwoord op alle vragen"><span class="ico"><img src="img/draaiboek.png" alt="" loading="lazy"></span><span>Draaiboek</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/Draaiboek%20instructie%20TCT%20kust-Brugge%20under%20construction/1.5.Telefoonlijst%20District%20NW_v42.pdf" target="_blank" title="Telefoonlijst District NW" data-k="contacten telefoon"><span class="ico"><img src="img/contacten.png" alt="" loading="lazy"></span><span>Telefoonlijst</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/Forms/AllItems.aspx?id=%2Fsites%2FInstructieTCTKustBrugge%2FDocuments%20partages%2FGeneral&viewid=f5e31a05%2D26dd%2D4b02%2Da69a%2D60771cd0d50c" target="_blank" title="Sharepoint Instructie Zone Brugge" data-k="sharepoint"><span class="ico vol"><img src="img/sharepoint3.png" alt="" loading="lazy"></span><span>Instructie</span></a>
+			<a class="tegel" href="https://m365.cloud.microsoft.com/" target="_blank" title="M365 Copilot" data-k="office outlook teams"><span class="ico"><img src="img/m365.png" alt="" loading="lazy"></span><span>M365 Copilot</span></a>
+			<a class="tegel" href="https://apps.powerapps.com/play/e/4ac71ce1-1fae-4c28-9fd1-d50ad727a492/a/31f51db4-fb03-490c-a2cb-72ec2bd48918?tenantId=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&hint=464fcc8f-c733-4821-b825-bd825eb09a76&sourcetime=1700134247275" target="_blank" title="GPR-VL"><span class="ico vol"><img src="img/gpr.png" alt="" loading="lazy"></span><span>GPR-VL</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/Documents%20partages/General/18.CERTIFICATIE-BEGELEIDING/18.1.CONTINUE%20EVALUATIE/Overzicht%20Bilangesprekken%20FR.xlsx?d=w3bb746a888f849078cf4f6801a2a5959&csf=1&web=1&e=1KUe5z" target="_blank" title="Overzicht bilan FR" data-k="bilangesprekken"><span class="ico"><img src="img/excel.png" alt="" loading="lazy"></span><span>Overzicht Bilan FR</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/:x:/r/sites/InstructieTCTKustBrugge/Documents%20partages/General/15.INFO%20OPLEIDINGEN/Operationele%20Instructies%202025/Formulierenboek%20voor%20opleiders%20V4.pdf" target="_blank" title="Formulierenboek"><span class="ico"><img src="img/Formulierenboek.png" alt="" loading="lazy"></span><span>Formulierenboek</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== ANDERE SHAREPOINTS ===================== -->
+	<section class="blok">
+		<h2>Andere Sharepoints</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/CorporateWellbeing" target="_blank" title="Corporate Well-being - Alle info voor API"><span class="ico"><img src="img/api.png" alt="" loading="lazy"></span><span>Sharepoint API</span></a>
+			<a class="tegel" href="https://semes-dashboard.belgiantrain.be/" target="_blank" title="Sharepoint SEMES"><span class="ico"><img src="img/semes.gif" alt="" loading="lazy"></span><span>SEMES 2.0</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/FichesDistrictNW" target="_blank" title="Fiches District NW"><span class="ico"><img src="img/fichesNW.jpg" alt="" loading="lazy"></span><span>Dienstfiches NW</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/ControleEnergieImmobilisatie/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FControleEnergieImmobilisatie%2FShared%20Documents%2FGeneral%2FFR&viewid=feee5d62%2D9c95%2D4e10%2Dbaad%2D23d140ba88eb" target="_blank" title="Controles energie en immobilisatie"><span class="ico"><img src="img/eco.png" alt="" loading="lazy"></span><span>ECO-stabling NW</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/DistrictNWBundelsenTractie" target="_blank" title="Sharepoint District NW"><span class="ico"><img src="img/fichesNW.jpg" alt="" loading="lazy"></span><span>District NW</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/TransportOperationsProcessManagement/SitePages/nl/S8.50-Driving%20Training%20Management.aspx" target="_blank" title="... is de kolen niet waard"><span class="ico"><img src="img/kolen.jpg" alt="" loading="lazy"></span><span>Sharepoint SOP</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/FichesDistrictNW/SitePages/Dashboard%20FR%20-%20overzichtspagina.aspx" target="_blank" title="Dashboard besturingspersoneel Zone Brugge"><span class="ico"><img src="img/dashboard.png" alt="" loading="lazy"></span><span>Dashboard Zone FR</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/FichesDistrictNW/SitePages/Dashboard%20NW%20-%20overzichtspagina.aspx" target="_blank" title="Dashboard besturingspersoneel District NW"><span class="ico"><img src="img/dashboard.png" alt="" loading="lazy"></span><span>Dashboard NW</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== GADGETS ===================== -->
+	<section class="blok">
+		<h2>Gadgets</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://pbvnv401.belgianrail.be/Departure/Station?RefName=BRUGG" target="_blank" title="Vertrekkende treinen Brugge"><span class="ico breed"><img src="img/brugge2.png" alt="" loading="lazy"></span><span>Treinen Brugge</span></a>
+			<a class="tegel" href="https://pbvnv401.belgianrail.be/Departure/Station?RefName=OOSTE" target="_blank" title="Vertrekkende treinen Oostende"><span class="ico breed"><img src="img/oostende2.png" alt="" loading="lazy"></span><span>Treinen Oostende</span></a>
+			<a class="tegel" href="https://dlexiconweustorage.z6.web.core.windows.net/eDriveSupport/index.html#!/PageNL" target="_blank" title="eDrive Support"><span class="ico"><img src="img/edrive_support.png" alt="" loading="lazy"></span><span>eDrive Support</span></a>
+			<a class="tegel" href="https://dlexiconweustorage.z6.web.core.windows.net/Driver-tools/#!/PageNL" target="_blank" title="Driver Tools"><span class="ico"><img src="img/dtools.png" alt="" loading="lazy"></span><span>Driver Tools</span></a>
+			<a class="tegel" href="https://edrive.intern-belgiantrain.be/performances" target="_blank" title="eDrive Portaal"><span class="ico vol"><img src="img/favicon.ico" alt="" loading="lazy"></span><span>eDrive Portaal</span></a>
+			<a class="tegel" href="https://ebpportal.infrabel.be/" target="_blank" title="EBP-Viewer" data-k="infrabel"><span class="ico vol"><img src="img/ebp.png" alt="" loading="lazy"></span><span>EBP-Viewer</span></a>
+			<a class="tegel" href="https://bertd.intern-belgianrail.be/" target="_blank" title="Telemetrie krachtvoertuigen"><span class="ico breed vol"><img src="img/bertd.png" alt="" loading="lazy"></span><span>BeRTD</span></a>
+			<a class="tegel" href="https://transurb.atlassian.net/servicedesk/customer/portals" target="_blank" title="Jira - Voor simpactoperatoren" data-k="simulator"><span class="ico"><img src="img/jira.png" alt="" loading="lazy"></span><span>Jira</span></a>
+			<a class="tegel" href="https://myapps.intern-belgianrail.be/myapps#ZNMBSHCMBikeToWork-manage" target="_blank" title="Bike To Work - Vraag je fietsvergoeding aan" data-k="fiets"><span class="ico"><img src="img/biketowork.svg" alt="" loading="lazy"></span><span>Bike To Work</span></a>
+			<a class="tegel" href="http://b-aaportal.corp-belgianrail.be/" target="_blank" title="Softwareportaal (downloaden Apollo - Cari ...)" data-k="apollo cari download"><span class="ico"><img src="img/download.png" alt="" loading="lazy"></span><span>Softwareportaal</span></a>
+			<a class="tegel" href="https://app.powerbi.com/home" target="_blank" title="PowerBI"><span class="ico"><img src="img/powerbi.png" alt="" loading="lazy"></span><span>PowerBI</span></a>
+			<a class="tegel" href="https://raillingo.github.io/" target="_blank" title="RailLingo - Oefen je Frans!" data-k="frans"><span class="ico vol"><img src="img/raillingo3.png" alt="" loading="lazy"></span><span>RailLingo</span></a>
+			<a class="tegel" href="#disco" data-popup="discoDialog" title="D.I.S.C.O.-schermen Brugge en Oostende (enkel intern netwerk)" data-k="disco bvision depot brugge oostende schermen"><span class="ico"><img src="img/disco.gif" alt="" loading="lazy"></span><span>D.I.S.C.O.</span></a>
+			<a class="tegel" href="https://cassandra.intern-belgiantrain.be/bwise/" target="_blank" title="Register voor vertrouwenspersonen"><span class="ico breed"><img src="img/BWise.png" alt="" loading="lazy"></span><span>B-Wise</span></a>
+			<a class="tegel" href="https://opendata.infrabel.be/map/tps_infrabel/?location=9,50.79465,4.87793&basemap=jawg.light" target="_blank" title="ETCS-kaart" data-k="infrabel kaart"><span class="ico vol"><img src="img/etcs1.png" alt="" loading="lazy"></span><span>ETCS-kaart</span></a>
+			<a class="tegel" href="https://apps.powerapps.com/play/e/343885b0-138c-46d0-a433-04d03bff2776/a/4e2e4501-4166-4f20-a37c-9e1dbc4d4d0f?tenantId=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&hint=4dfcf3c3-a950-4c76-9ad6-006015e4dd16&sourcetime=1761309918405" target="_blank" title="Aanvraag klein materiaal" data-k="webshop"><span class="ico"><img src="img/webshop1.png" alt="" loading="lazy"></span><span>Aanvraag klein materiaal</span></a>
+			<a class="tegel" href="https://app.powerbi.com/Redirect?action=OpenReport&appId=c7c4f125-059d-4a5a-89bd-51447460d690&reportObjectId=5dbffef5-a333-465a-80d3-d1834d46da10&ctid=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&reportPage=ReportSection8bd26ecce65600709052&pbi_source=appShareLink&portalSessionId=6b1bbd5c-8424-4340-ab0a-3d5cc155507f" target="_blank" title="Driver Card" data-k="volgfiche"><span class="ico"><img src="img/volgfiche.png" alt="" loading="lazy"></span><span>Driver Card</span></a>
+			<a class="tegel" href="https://app.powerbi.com/groups/me/apps/9eb44a15-234f-40e3-965d-277ea5ac96bb/reports/057b8203-07af-482d-9981-05e782123f13/ReportSection4917a6324ce420eb3328?experience=power-bi" target="_blank" title="Energie Dashboard"><span class="ico"><img src="img/eco2.png" alt="" loading="lazy"></span><span>Energie Dashboard</span></a>
+			<a class="tegel" href="https://instructiebrugge.github.io/trainingstools/" target="_blank" title="Trainingstools"><span class="ico"><img src="img/begeleiding.png" alt="" loading="lazy"></span><span>Trainingstools</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== FORMULIEREN ===================== -->
+	<section class="blok">
+		<h2>Formulieren</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/Draaiboek%20instructie%20TCT%20kust-Brugge%20under%20construction/1.13.C4.65-Bijlage%208%20Interventierapport%20PsyHvr%20na%20schokkende%20gebeurtenis_20250510.PDF" target="_blank" title="Interventierapport na schokkende gebeurtenis"><span class="ico"><img src="img/api.png" alt="" loading="lazy"></span><span>Schokkende gebeurtenis</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/Draaiboek%20instructie%20TCT%20kust-Brugge%20under%20construction/1.19.FIR%20NL%20V6.pdf" target="_blank" title="FIR (pdf)"><span class="ico"><img src="img/fir.png" alt="" loading="lazy"></span><span>FIR (pdf)</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/Draaiboek%20instructie%20TCT%20kust-Brugge%20under%20construction/1.19.FIR%20NL%20V6.docx" target="_blank" title="FIR (word)"><span class="ico"><img src="img/fir.png" alt="" loading="lazy"></span><span>FIR (word)</span></a>
+			<a class="tegel" href="https://hr-rail.be/nl/hr-rail/praktische-info/formulieren" target="_blank" title="HR Rail formulieren"><span class="ico"><img src="img/hrform.png" alt="" loading="lazy"></span><span>HR Forms</span></a>
+			<a class="tegel" href="https://hr-railcare.be/nl/Houders/Formulieren-en-andere-documenten-om-te-downloaden" target="_blank" title="HR Railcare formulieren"><span class="ico"><img src="img/railcare.png" alt="" loading="lazy"></span><span>Railcare Forms</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/General/17.ADMINISTRATIE/D233.pdf" target="_blank" title="D233 - verklaring" data-k="verklaring"><span class="ico"><img src="img/d233.png" alt="" loading="lazy"></span><span>D233</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== DEPANNAGE ===================== -->
+	<section class="blok">
+		<h2>Depannage</h2>
+		<div class="tegels">
+			<a class="tegel" href="https://apps.powerapps.com/play/e/4ac71ce1-1fae-4c28-9fd1-d50ad727a492/a/08b220b1-54c8-4368-b5c9-665a1bd059fb?tenantId=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&hint=98b57496-56b1-4daa-8b59-c53b7f7e5d34&sourcetime=1782222094792" target="_blank" title="Depannage MR08" data-k="am08 desiro"><span class="ico"><img src="img/idwmr08.png" alt="" loading="lazy"></span><span>MR08</span></a>
+			<a class="tegel" href="https://apps.powerapps.com/play/e/4ac71ce1-1fae-4c28-9fd1-d50ad727a492/a/9d398727-bc3f-4f69-87f2-c3b83c548c3b?tenantId=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&hint=90e5b665-50bb-4f02-8c80-68d232c31c36&sourcetime=1782222083165" target="_blank" title="Depannage MR80" data-k="am80 break"><span class="ico"><img src="img/idwmr80.png" alt="" loading="lazy"></span><span>MR80</span></a>
+			<a class="tegel" href="https://apps.powerapps.com/play/e/4ac71ce1-1fae-4c28-9fd1-d50ad727a492/a/1848421f-053e-45a6-bb4e-30f18bc04ab0?tenantId=7919ea65-4c52-4980-bfcd-ce7ffd32f1ea&source=curatedApps&hint=cc7cad90-cd58-4ed3-b0c7-a261a74b7253&sourcetime=1782471260099" target="_blank" title="Depannage HVR(m) M7"><span class="ico"><img src="img/idwhvrm7.png" alt="" loading="lazy"></span><span>HVR(m) M7</span></a>
+			<a class="tegel" href="https://contactdep.intern-belgiantrain.be/" target="_blank" title="Contact DRM"><span class="ico"><img src="img/drm.png" alt="" loading="lazy"></span><span>Contact DRM</span></a>
+		</div>
+	</section>
+
+	<!-- ===================== E-LEARNINGS ===================== -->
+	<section class="blok">
+		<h2>e-Learnings</h2>
+		<div class="tegels">
+			<a class="tegel" href="file://belgianrail.be/fileserver/B-TO/B-TO.2_BIB/Documentation%20-%20Documentatie/test/MESA26B_e-Learning/story.html" target="_blank" title="MESA 26B e-learning"><span class="ico"><img src="img/mesa.png" alt="" loading="lazy"></span><span>MESA 26B</span></a>
+			<a class="tegel" href="file://belgianrail.be/fileserver/B-TO/B-TO.2_BIB/Documentation%20-%20Documentatie/test/eLearning%20GPRi%20lnstructeurs%20-%20V3/story.html" target="_blank" title="e-learning GPRi instructeurs"><span class="ico vol"><img src="img/gpri.png" alt="" loading="lazy"></span><span>GPRi</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/General/17.ADMINISTRATIE/HLT%20compile%20NL%2014-06-2026%20(V15-06-2026).pdf" target="_blank" title="HLT Compilé"><span class="ico vol"><img src="img/hlt.png" alt="" loading="lazy"></span><span>HLT Compilé</span></a>
+			<a class="tegel" href="https://belgianrail.sharepoint.com/sites/InstructieTCTKustBrugge/Documents%20partages/General/17.ADMINISTRATIE/HLT_VI_-_Voorschriften_betreffende_de_remming_van_de_treinen.pdf" target="_blank" title="HLT VI - Voorschriften betreffende de remming van de treinen" data-k="remming"><span class="ico"><img src="img/hltvi.png" alt="" loading="lazy"></span><span>HLT VI</span></a>
+		</div>
+	</section>
+
+	<div class="leeg" id="leeg">Geen tool gevonden voor "<span id="leegTerm"></span>".</div>
+</main>
+
+<!-- ===================== D.I.S.C.O.-keuzevenster ===================== -->
+<dialog id="discoDialog" class="popup">
+	<button class="sluit" aria-label="Sluiten">&times;</button>
+	<h3>D.I.S.C.O.-schermen</h3>
+	<p class="sub">Kies een scherm · enkel bereikbaar op het interne netwerk</p>
+	<div class="keuze">
+		<span class="depot">Depot Brugge</span>
+		<a class="knop" href="http://bvision.intern-belgianrail.be/index.html?node=N_BS_Brugge&amp;showHour=true" target="_blank">Scherm 1</a>
+		<a class="knop" href="http://bvision.intern-belgianrail.be/index.html?node=N_BTR_Brugge&amp;Departure=true&amp;bBoard=true" target="_blank">Scherm 2</a>
+		<span class="depot">Depot Oostende</span>
+		<a class="knop" href="http://bvision.intern-belgianrail.be/index.html?node=N_BS_Oostende&amp;showHour=true" target="_blank">Scherm 1</a>
+		<a class="knop" href="http://bvision.intern-belgianrail.be/index.html?node=N_BTR_Oostende&amp;Departure=true&amp;bBoard=true" target="_blank">Scherm 2</a>
+	</div>
+</dialog>
+
+<footer>
+	<p style="margin:0 0 10px">Opmerkingen of toevoegingen?</p>
+	<a class="knop mailknop" id="mailKnop" href="mailto:niek.cherlet@belgiantrain.be?subject=Portaal%20instructie%20zone%20Brugge%20-%20opmerking%20of%20toevoeging&amp;body=Hallo%20Niek%2C%0D%0A%0D%0AMijn%20opmerking%20of%20toevoeging%20voor%20het%20portaal%3A%0D%0A%0D%0A" data-web="https://outlook.office.com/mail/deeplink/compose?to=niek.cherlet%40belgiantrain.be&amp;subject=Portaal%20instructie%20zone%20Brugge%20-%20opmerking%20of%20toevoeging&amp;body=Hallo%20Niek%2C%0A%0AMijn%20opmerking%20of%20toevoeging%20voor%20het%20portaal%3A%0A%0A" title="Nieuwe mail naar niek.cherlet@belgiantrain.be"><span>&#9993; Stuur een email</span><small>niek.cherlet@belgiantrain.be</small></a>
+</footer>
+
+<script>
+(function () {
+	/* ---------- HLT-menu ---------- */
+	var knop = document.getElementById('hltKnop');
+	var menu = document.getElementById('hltMenu');
+	function menuZetten(open) {
+		menu.classList.toggle('show', open);
+		knop.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
+	knop.addEventListener('click', function (e) {
+		e.stopPropagation();
+		menuZetten(!menu.classList.contains('show'));
+	});
+	document.addEventListener('click', function (e) {
+		if (!menu.contains(e.target)) menuZetten(false);
+	});
+
+	/* ---------- Tegels die een keuzevenster openen ---------- */
+	document.querySelectorAll('.tegel[data-popup]').forEach(function (t) {
+		var dlg = document.getElementById(t.getAttribute('data-popup'));
+		t.addEventListener('click', function (e) {
+			e.preventDefault();
+			if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+		});
+	});
+	document.querySelectorAll('dialog.popup').forEach(function (dlg) {
+		function dicht() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+		dlg.querySelector('.sluit').addEventListener('click', dicht);
+		dlg.addEventListener('click', function (e) { if (e.target === dlg) dicht(); });   // klik naast het venster
+		dlg.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setTimeout(dicht, 50); }); });
+	});
+
+	/* ---------- Mailknop: Outlook-app, met Outlook web als reserve ---------- */
+	var mail = document.getElementById('mailKnop');
+	if (mail) mail.addEventListener('click', function () {
+		// mailto opent de standaard mailapp (Outlook). Verlaat de pagina binnen 2,5 s de focus niet,
+		// dan is er geen mailapp gestart en openen we Outlook op het web.
+		var gestart = false;
+		function weg() { gestart = true; }
+		window.addEventListener('blur', weg, { once: true });
+		document.addEventListener('visibilitychange', weg, { once: true });
+		setTimeout(function () {
+			window.removeEventListener('blur', weg);
+			document.removeEventListener('visibilitychange', weg);
+			if (!gestart && document.hasFocus()) window.open(mail.getAttribute('data-web'), '_blank');
+		}, 2500);
+	});
+
+	/* ---------- Zoeken ---------- */
+	var zoek = document.getElementById('zoek');
+	var blokken = Array.prototype.slice.call(document.querySelectorAll('.blok'));
+	var leeg = document.getElementById('leeg');
+	var leegTerm = document.getElementById('leegTerm');
+
+	function normaal(t) {
+		return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+	}
+	// zoektekst per tegel: naam + tooltip + extra zoekwoorden + blokNaam
+	blokken.forEach(function (blok) {
+		var blokNaam = blok.querySelector('h2').textContent;
+		blok.querySelectorAll('.tegel').forEach(function (t) {
+			t._zoek = normaal([t.textContent, t.title, t.getAttribute('data-k'), blokNaam].join(' '));
+		});
+	});
+
+	function filter() {
+		var termen = normaal(zoek.value).split(/\s+/).filter(Boolean);
+		var eerste = null, totaal = 0;
+		blokken.forEach(function (blok) {
+			var zichtbaar = 0;
+			blok.querySelectorAll('.tegel').forEach(function (t) {
+				var ok = termen.every(function (w) { return t._zoek.indexOf(w) !== -1; });
+				t.style.display = ok ? '' : 'none';
+				t.classList.remove('eerste');
+				if (ok) { zichtbaar++; if (!eerste) eerste = t; }
+			});
+			blok.style.display = zichtbaar ? '' : 'none';
+			totaal += zichtbaar;
+		});
+		if (termen.length && eerste) eerste.classList.add('eerste');
+		leeg.style.display = totaal ? 'none' : 'block';
+		leegTerm.textContent = zoek.value;
+		return eerste;
+	}
+	zoek.addEventListener('input', filter);
+	zoek.addEventListener('keydown', function (e) {
+		if (e.key === 'Enter') {
+			e.preventDefault();                       // voorkomt dat Enter ook in een geopend venster 'klikt'
+			var t = filter();
+			if (t && zoek.value.trim()) t.click();   // Enter opent de eerste treffer
+		} else if (e.key === 'Escape') {
+			zoek.value = ''; filter(); zoek.blur();
+		}
+	});
+	// "/" springt naar het zoekveld
+	document.addEventListener('keydown', function (e) {
+		if (e.key === '/' && document.activeElement !== zoek) {
+			e.preventDefault(); zoek.focus();
+		} else if (e.key === 'Escape') {
+			menuZetten(false);
+		}
+	});
+
+	/* ---------- Sneeuw aan/uit ---------- */
+	var sKnop = document.getElementById('sneeuwKnop');
+	var sTekst = document.getElementById('sneeuwTekst');
+	if (typeof snowStorm === 'undefined') { sKnop.style.display = 'none'; return; }
+
+	function isAan() { return !!snowStorm.active || (!snowStorm.flakes.length && !snowStorm.disabled); }
+	function label() { sTekst.textContent = isAan() ? 'Sneeuw uit' : 'Sneeuw aan'; }
+
+	sKnop.addEventListener('click', function () {
+		var nieuw = !isAan();
+		if (nieuw) {
+			if (!snowStorm.flakes.length) { snowStorm.disabled = false; snowStorm.start(); }
+			else if (!snowStorm.active) { snowStorm.toggleSnow(); }
+		} else {
+			if (snowStorm.active) snowStorm.toggleSnow();
+			else snowStorm.disabled = true;
+		}
+		try { localStorage.setItem('portaal-sneeuw', nieuw ? 'aan' : 'uit'); } catch (e) {}
+		label();
+	});
+	label();
+	window.addEventListener('load', function () { setTimeout(label, 100); });
+})();
+</script>
+</body>
+</html>
